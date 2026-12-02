@@ -53,7 +53,7 @@ class ClickService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        floating.refresh()
+        crosshair.refresh()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
@@ -61,6 +61,7 @@ class ClickService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onUnbind(intent: Intent?): Boolean {
+        crosshair.remove()
         removeRecordButton()
         stopEverything()
         floating.removeAll()
@@ -69,6 +70,16 @@ class ClickService : AccessibilityService() {
     }
 
     // Обновить плавающие кнопки после изменения настроек
+        // Обновить прицел после изменения настроек
+    fun refreshCrosshair() {
+        crosshair.refresh()
+    }
+
+    // При повороте экрана ставим прицел на новое место
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        crosshair.refresh()
+    }
     fun refreshFloating() {
         floating.refresh()
     }
