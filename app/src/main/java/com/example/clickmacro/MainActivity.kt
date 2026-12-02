@@ -37,14 +37,13 @@ class MainActivity : Activity() {
 
     private lateinit var content: FrameLayout
     private lateinit var statusView: TextView
-    private lateinit var navHome: TextView
     private lateinit var navMacros: TextView
     private lateinit var navCross: TextView
     private lateinit var navAbout: TextView
     private var tab = 0
     private var pendingExport: List<Macro> = emptyList()
     private val floatUi by lazy { FloatUi(this) }
-        private val crosshairUi by lazy { CrosshairUi(this) }
+    private val crosshairUi by lazy { CrosshairUi(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,45 +90,6 @@ class MainActivity : Activity() {
         return h
     }
 
-    private fun buildNavOld(): View {
-        val nav = LinearLayout(this)
-        nav.orientation = LinearLayout.HORIZONTAL
-        nav.setBackgroundColor(COLOR_NAV)
-        navHome = navItem("🏠\nГлавная", 0)
-        navMacros = navItem("📋\nМакросы", 1)
-        nav.addView(navHome, LinearLayout.LayoutParams(0, WRAP, 1f))
-        nav.addView(navMacros, LinearLayout.LayoutParams(0, WRAP, 1f))
-        return nav
-    }
-
-    private fun navItem(label: String, index: Int): TextView {
-        val t = TextView(this)
-        t.text = label
-        t.gravity = Gravity.CENTER
-        t.textSize = 13f
-        t.setPadding(0, dp(10), 0, dp(10))
-        t.setOnClickListener { show(index) }
-        return t
-    }
-
-    private fun showOld(t: Int) {
-        tab = t
-        content.removeAllViews()
-        content.addView(if (t == 0) homeView() else macrosView())
-        navHome.setTextColor(if (t == 0) COLOR_ACCENT else COLOR_MUTED)
-        navMacros.setTextColor(if (t == 1) COLOR_ACCENT else COLOR_MUTED)
-        refreshStatus()
-    }
-
-    private fun refreshStatus() {
-        val on = ClickService.instance != null
-        statusView.text = if (on) "● Включено" else "● Выключено"
-        statusView.setTextColor(if (on) Color.parseColor("#4CAF50") else Color.parseColor("#FF7043"))
-    }
-
-    // ---------- Главная: плитки ----------    
-    // ---------- Нижнее меню: Макросы, Прицел, О проекте ----------
-
     private fun buildNav(): View {
         val nav = LinearLayout(this)
         nav.orientation = LinearLayout.HORIZONTAL
@@ -141,6 +101,16 @@ class MainActivity : Activity() {
         nav.addView(navCross, LinearLayout.LayoutParams(0, WRAP, 1f))
         nav.addView(navAbout, LinearLayout.LayoutParams(0, WRAP, 1f))
         return nav
+    }
+
+    private fun navItem(label: String, index: Int): TextView {
+        val t = TextView(this)
+        t.text = label
+        t.gravity = Gravity.CENTER
+        t.textSize = 13f
+        t.setPadding(0, dp(10), 0, dp(10))
+        t.setOnClickListener { show(index) }
+        return t
     }
 
     // 0 = плитки, 1 = список макросов (внутри «Макросов»), 2 = прицел, 3 = о проекте
@@ -170,92 +140,13 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---------- О проекте ----------
-
-    private fun aboutView(): View {
-        val col = LinearLayout(this)
-        col.orientation = LinearLayout.VERTICAL
-        col.setPadding(dp(20), dp(20), dp(20), dp(24))
-
-        fun head(text: String): TextView {
-            val t = TextView(this)
-            t.text = text
-            t.setTextColor(Color.WHITE)
-            t.textSize = 17f
-            t.typeface = Typeface.DEFAULT_BOLD
-            t.setPadding(0, dp(18), 0, dp(4))
-            return t
-        }
-
-        fun body(text: String): TextView {
-            val t = TextView(this)
-            t.text = text
-            t.setTextColor(COLOR_MUTED)
-            t.textSize = 15f
-            return t
-        }
-
-        val version = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0"
-        } catch (e: Exception) {
-            "1.0"
-        }
-
-        val title = TextView(this)
-        title.text = "MBmacro"
-        title.setTextColor(Color.WHITE)
-        title.textSize = 26f
-        title.typeface = Typeface.DEFAULT_BOLD
-        col.addView(title)
-        col.addView(body("Версия $version"))
-
-        col.addView(head("Что это"))
-        col.addView(
-            body(
-                "Приложение записывает ваши нажатия и свайпы по экрану и воспроизводит их по кнопке. " +
-                    "Подходит для повторяющихся действий в играх и приложениях."
-            )
-        )
-
-        col.addView(head("Возможности"))
-        col.addView(
-            body(
-                "• запись нажатий и свайпов с точными паузами\n" +
-                    "• паузы от 0.001 с, время нажатия, задержка старта и повторы\n" +
-                    "• плавающие кнопки запуска: размер, видимость, своя картинка, перетаскивание и корзина\n" +
-                    "• прицел на экране: 7 классических видов, цвет, размер, видимость и положение\n" +
-                    "• экспорт и импорт макросов в файл"
-            )
-        )
-
-        col.addView(head("Как это работает"))
-        col.addView(
-            body(
-                "Приложение использует службу специальных возможностей Android. " +
-                    "Она нужна, чтобы выполнять нажатия и рисовать кнопки и прицел поверх других приложений."
-            )
-        )
-
-        col.addView(head("Конфиденциальность"))
-        col.addView(
-            body(
-                "Макросы и настройки хранятся только на вашем телефоне. " +
-                    "Приложению не нужен доступ в интернет, и оно ничего никуда не отправляет."
-            )
-        )
-
-        col.addView(head("Обновление"))
-        col.addView(
-            body(
-                "Каждая новая сборка подписывается новым ключом, поэтому старую версию нужно удалить. " +
-                    "Перед этим сделайте «Экспорт» макросов, а после установки нового приложения «Импорт»."
-            )
-        )
-
-        val sv = ScrollView(this)
-        sv.addView(col)
-        return sv
+    private fun refreshStatus() {
+        val on = ClickService.instance != null
+        statusView.text = if (on) "● Включено" else "● Выключено"
+        statusView.setTextColor(if (on) Color.parseColor("#4CAF50") else Color.parseColor("#FF7043"))
     }
+
+    // ---------- Макросы: плитки ----------
 
     private fun homeView(): View {
         val col = LinearLayout(this)
@@ -284,7 +175,7 @@ class MainActivity : Activity() {
         val hint = TextView(this)
         hint.text = "1. Включите сервис MBmacro в специальных возможностях.\n" +
             "2. Нажмите «Добавить макрос», откройте нужное приложение и нажмите плавающую кнопку «Запись». Затем делайте нажатия и в конце нажмите «Стоп и сохранить».\n" +
-            "3. Запускайте макрос из списка кнопкой ▶.\n" +
+            "3. Откройте «Мои макросы» и запускайте макрос кнопкой ▶.\n" +
             "4. Нажмите на макрос, чтобы изменить повторы, паузы, время нажатия и задержку старта."
         hint.setTextColor(COLOR_MUTED)
         hint.textSize = 14f
@@ -343,7 +234,7 @@ class MainActivity : Activity() {
         val list = MacroStore.load(this)
         if (list.isEmpty()) {
             val empty = TextView(this)
-            empty.text = "Макросов пока нет. Нажмите «Добавить макрос» на главной или импортируйте файл."
+            empty.text = "Макросов пока нет. Нажмите «Добавить макрос» на экране «Макросы» или импортируйте файл."
             empty.setTextColor(COLOR_MUTED)
             empty.textSize = 15f
             empty.setPadding(dp(10), dp(20), dp(10), 0)
@@ -451,6 +342,93 @@ class MainActivity : Activity() {
             .show()
     }
 
+    // ---------- О проекте ----------
+
+    private fun aboutView(): View {
+        val col = LinearLayout(this)
+        col.orientation = LinearLayout.VERTICAL
+        col.setPadding(dp(20), dp(20), dp(20), dp(24))
+
+        fun head(text: String): TextView {
+            val t = TextView(this)
+            t.text = text
+            t.setTextColor(Color.WHITE)
+            t.textSize = 17f
+            t.typeface = Typeface.DEFAULT_BOLD
+            t.setPadding(0, dp(18), 0, dp(4))
+            return t
+        }
+
+        fun body(text: String): TextView {
+            val t = TextView(this)
+            t.text = text
+            t.setTextColor(COLOR_MUTED)
+            t.textSize = 15f
+            return t
+        }
+
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0"
+        } catch (e: Exception) {
+            "1.0"
+        }
+
+        val title = TextView(this)
+        title.text = "MBmacro"
+        title.setTextColor(Color.WHITE)
+        title.textSize = 26f
+        title.typeface = Typeface.DEFAULT_BOLD
+        col.addView(title)
+        col.addView(body("Версия $version"))
+
+        col.addView(head("Что это"))
+        col.addView(
+            body(
+                "Приложение записывает ваши нажатия и свайпы по экрану и воспроизводит их по кнопке. " +
+                    "Подходит для повторяющихся действий в играх и приложениях."
+            )
+        )
+
+        col.addView(head("Возможности"))
+        col.addView(
+            body(
+                "• запись нажатий и свайпов с точными паузами\n" +
+                    "• паузы от 0.001 с, время нажатия, задержка старта и повторы\n" +
+                    "• плавающие кнопки запуска: размер, видимость, своя картинка, перетаскивание и корзина\n" +
+                    "• прицел на экране: 7 классических видов, цвет, размер, видимость и положение\n" +
+                    "• экспорт и импорт макросов в файл"
+            )
+        )
+
+        col.addView(head("Как это работает"))
+        col.addView(
+            body(
+                "Приложение использует службу специальных возможностей Android. " +
+                    "Она нужна, чтобы выполнять нажатия и рисовать кнопки и прицел поверх других приложений."
+            )
+        )
+
+        col.addView(head("Конфиденциальность"))
+        col.addView(
+            body(
+                "Макросы и настройки хранятся только на вашем телефоне. " +
+                    "Приложению не нужен доступ в интернет, и оно ничего никуда не отправляет."
+            )
+        )
+
+        col.addView(head("Обновление"))
+        col.addView(
+            body(
+                "Каждая новая сборка подписывается новым ключом, поэтому старую версию нужно удалить. " +
+                    "Перед этим сделайте «Экспорт» макросов, а после установки нового приложения «Импорт»."
+            )
+        )
+
+        val sv = ScrollView(this)
+        sv.addView(col)
+        return sv
+    }
+
     // ---------- Задержка старта ----------
 
     // Задержка перед стартом макроса: 0.001–2.000 с
@@ -543,7 +521,6 @@ class MainActivity : Activity() {
             .setNegativeButton("Закрыть", null)
             .show()
     }
-
     // ---------- Запись и запуск ----------
 
     private fun addMacro() {
