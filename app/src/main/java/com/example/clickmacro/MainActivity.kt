@@ -39,9 +39,12 @@ class MainActivity : Activity() {
     private lateinit var statusView: TextView
     private lateinit var navHome: TextView
     private lateinit var navMacros: TextView
+    private lateinit var navCross: TextView
+    private lateinit var navAbout: TextView
     private var tab = 0
     private var pendingExport: List<Macro> = emptyList()
     private val floatUi by lazy { FloatUi(this) }
+        private val crosshairUi by lazy { CrosshairUi(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -88,7 +91,7 @@ class MainActivity : Activity() {
         return h
     }
 
-    private fun buildNav(): View {
+    private fun buildNavOld(): View {
         val nav = LinearLayout(this)
         nav.orientation = LinearLayout.HORIZONTAL
         nav.setBackgroundColor(COLOR_NAV)
@@ -109,7 +112,7 @@ class MainActivity : Activity() {
         return t
     }
 
-    private fun show(t: Int) {
+    private fun showOld(t: Int) {
         tab = t
         content.removeAllViews()
         content.addView(if (t == 0) homeView() else macrosView())
@@ -124,7 +127,135 @@ class MainActivity : Activity() {
         statusView.setTextColor(if (on) Color.parseColor("#4CAF50") else Color.parseColor("#FF7043"))
     }
 
-    // ---------- Главная: плитки ----------
+    // ---------- Главная: плитки ----------    
+    // ---------- Нижнее меню: Макросы, Прицел, О проекте ----------
+
+    private fun buildNav(): View {
+        val nav = LinearLayout(this)
+        nav.orientation = LinearLayout.HORIZONTAL
+        nav.setBackgroundColor(COLOR_NAV)
+        navMacros = navItem("📋\nМакросы", 0)
+        navCross = navItem("🎯\nПрицел", 2)
+        navAbout = navItem("ℹ️\nО проекте", 3)
+        nav.addView(navMacros, LinearLayout.LayoutParams(0, WRAP, 1f))
+        nav.addView(navCross, LinearLayout.LayoutParams(0, WRAP, 1f))
+        nav.addView(navAbout, LinearLayout.LayoutParams(0, WRAP, 1f))
+        return nav
+    }
+
+    // 0 = плитки, 1 = список макросов (внутри «Макросов»), 2 = прицел, 3 = о проекте
+    private fun show(t: Int) {
+        tab = t
+        content.removeAllViews()
+        content.addView(
+            when (t) {
+                0 -> homeView()
+                1 -> macrosView()
+                2 -> crosshairUi.build()
+                else -> aboutView()
+            }
+        )
+        navMacros.setTextColor(if (t == 0 || t == 1) COLOR_ACCENT else COLOR_MUTED)
+        navCross.setTextColor(if (t == 2) COLOR_ACCENT else COLOR_MUTED)
+        navAbout.setTextColor(if (t == 3) COLOR_ACCENT else COLOR_MUTED)
+        refreshStatus()
+    }
+
+    // Кнопка «Назад»: из любого раздела возвращает на плитки «Макросов»
+    override fun onBackPressed() {
+        if (tab != 0) {
+            show(0)
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    // ---------- О проекте ----------
+
+    private fun aboutView(): View {
+        val col = LinearLayout(this)
+        col.orientation = LinearLayout.VERTICAL
+        col.setPadding(dp(20), dp(20), dp(20), dp(24))
+
+        fun head(text: String): TextView {
+            val t = TextView(this)
+            t.text = text
+            t.setTextColor(Color.WHITE)
+            t.textSize = 17f
+            t.typeface = Typeface.DEFAULT_BOLD
+            t.setPadding(0, dp(18), 0, dp(4))
+            return t
+        }
+
+        fun body(text: String): TextView {
+            val t = TextView(this)
+            t.text = text
+            t.setTextColor(COLOR_MUTED)
+            t.textSize = 15f
+            return t
+        }
+
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0"
+        } catch (e: Exception) {
+            "1.0"
+        }
+
+        val title = TextView(this)
+        title.text = "MBmacro"
+        title.setTextColor(Color.WHITE)
+        title.textSize = 26f
+        title.typeface = Typeface.DEFAULT_BOLD
+        col.addView(title)
+        col.addView(body("Версия $version"))
+
+        col.addView(head("Что это"))
+        col.addView(
+            body(
+                "Приложение записывает ваши нажатия и свайпы по экрану и воспроизводит их по кнопке. " +
+                    "Подходит для повторяющихся действий в играх и приложениях."
+            )
+        )
+
+        col.addView(head("Возможности"))
+        col.addView(
+            body(
+                "• запись нажатий и свайпов с точными паузами\n" +
+                    "• паузы от 0.001 с, время нажатия, задержка старта и повторы\n" +
+                    "• плавающие кнопки запуска: размер, видимость, своя картинка, перетаскивание и корзина\n" +
+                    "• прицел на экране: 7 классических видов, цвет, размер, видимость и положение\n" +
+                    "• экспорт и импорт макросов в файл"
+            )
+        )
+
+        col.addView(head("Как это работает"))
+        col.addView(
+            body(
+                "Приложение использует службу специальных возможностей Android. " +
+                    "Она нужна, чтобы выполнять нажатия и рисовать кнопки и прицел поверх других приложений."
+            )
+        )
+
+        col.addView(head("Конфиденциальность"))
+        col.addView(
+            body(
+                "Макросы и настройки хранятся только на вашем телефоне. " +
+                    "Приложению не нужен доступ в интернет, и оно ничего никуда не отправляет."
+            )
+        )
+
+        col.addView(head("Обновление"))
+        col.addView(
+            body(
+                "Каждая новая сборка подписывается новым ключом, поэтому старую версию нужно удалить. " +
+                    "Перед этим сделайте «Экспорт» макросов, а после установки нового приложения «Импорт»."
+            )
+        )
+
+        val sv = ScrollView(this)
+        sv.addView(col)
+        return sv
+    }
 
     private fun homeView(): View {
         val col = LinearLayout(this)
