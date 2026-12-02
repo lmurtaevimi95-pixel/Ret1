@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Path
 import android.graphics.PixelFormat
@@ -32,6 +33,7 @@ class ClickService : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val floating by lazy { FloatingButtons(this) }
+    private val crosshair by lazy { CrosshairOverlay(this) }
     private var windowManager: WindowManager? = null
     private var overlay: View? = null
     private var overlayParams: WindowManager.LayoutParams? = null
@@ -53,6 +55,7 @@ class ClickService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        floating.refresh()
         crosshair.refresh()
     }
 
@@ -69,19 +72,20 @@ class ClickService : AccessibilityService() {
         return super.onUnbind(intent)
     }
 
-    // Обновить плавающие кнопки после изменения настроек
-        // Обновить прицел после изменения настроек
-    fun refreshCrosshair() {
-        crosshair.refresh()
-    }
-
     // При повороте экрана ставим прицел на новое место
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         crosshair.refresh()
     }
+
+    // Обновить плавающие кнопки после изменения настроек
     fun refreshFloating() {
         floating.refresh()
+    }
+
+    // Обновить прицел после изменения настроек
+    fun refreshCrosshair() {
+        crosshair.refresh()
     }
 
     // ---------- Плавающая кнопка «Запись» ----------
