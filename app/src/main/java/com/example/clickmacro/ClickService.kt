@@ -34,6 +34,7 @@ class ClickService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private val floating by lazy { FloatingButtons(this) }
     private val crosshair by lazy { CrosshairOverlay(this) }
+    val translator by lazy { ScreenTranslator(this) }
     private var windowManager: WindowManager? = null
     private var overlay: View? = null
     private var overlayParams: WindowManager.LayoutParams? = null
