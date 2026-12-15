@@ -40,10 +40,12 @@ class MainActivity : Activity() {
     private lateinit var navMacros: TextView
     private lateinit var navCross: TextView
     private lateinit var navAbout: TextView
+    private lateinit var navTrans: TextView
     private var tab = 0
     private var pendingExport: List<Macro> = emptyList()
     private val floatUi by lazy { FloatUi(this) }
     private val crosshairUi by lazy { CrosshairUi(this) }
+    private val translatorUi by lazy { TranslatorUi(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,9 +98,11 @@ class MainActivity : Activity() {
         nav.setBackgroundColor(COLOR_NAV)
         navMacros = navItem("📋\nМакросы", 0)
         navCross = navItem("🎯\nПрицел", 2)
+        navTrans = navItem("🌐\nПеревод", 4)
         navAbout = navItem("ℹ️\nО проекте", 3)
         nav.addView(navMacros, LinearLayout.LayoutParams(0, WRAP, 1f))
         nav.addView(navCross, LinearLayout.LayoutParams(0, WRAP, 1f))
+        nav.addView(navTrans, LinearLayout.LayoutParams(0, WRAP, 1f))
         nav.addView(navAbout, LinearLayout.LayoutParams(0, WRAP, 1f))
         return nav
     }
@@ -122,11 +126,13 @@ class MainActivity : Activity() {
                 0 -> homeView()
                 1 -> macrosView()
                 2 -> crosshairUi.build()
+                4 -> translatorUi.build()
                 else -> aboutView()
             }
         )
         navMacros.setTextColor(if (t == 0 || t == 1) COLOR_ACCENT else COLOR_MUTED)
         navCross.setTextColor(if (t == 2) COLOR_ACCENT else COLOR_MUTED)
+        navTrans.setTextColor(if (t == 4) COLOR_ACCENT else COLOR_MUTED)
         navAbout.setTextColor(if (t == 3) COLOR_ACCENT else COLOR_MUTED)
         refreshStatus()
     }
@@ -396,6 +402,7 @@ class MainActivity : Activity() {
                     "• паузы от 0.001 с, время нажатия, задержка старта и повторы\n" +
                     "• плавающие кнопки запуска: размер, видимость, своя картинка, перетаскивание и корзина\n" +
                     "• прицел на экране: 7 классических видов, цвет, размер, видимость и положение\n" +
+                    "• переводчик экрана: выберите область, и текст в ней переводится поверх экрана\n" +
                     "• экспорт и импорт макросов в файл"
             )
         )
@@ -413,6 +420,8 @@ class MainActivity : Activity() {
             body(
                 "Макросы и настройки хранятся только на вашем телефоне. " +
                     "Приложению не нужен доступ в интернет, и оно ничего никуда не отправляет."
+                    "Распознавание и перевод идут на самом телефоне, тексты с экрана никуда не отправляются. " +
+                    "Интернет нужен только один раз, чтобы скачать языковые модели переводчика."
             )
         )
 
