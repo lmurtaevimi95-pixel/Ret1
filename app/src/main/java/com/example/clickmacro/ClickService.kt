@@ -66,6 +66,7 @@ class ClickService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         crosshair.remove()
+        translator.stop()
         removeRecordButton()
         stopEverything()
         floating.removeAll()
