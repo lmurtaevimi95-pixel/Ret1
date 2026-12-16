@@ -441,8 +441,7 @@ class ScreenTranslator(private val service: ClickService) {
         resultText?.text = t
         resultRoot?.visibility = if (hasText) View.VISIBLE else View.INVISIBLE
     }
-
-    // ---------- Окно с переводом ----------
+        // ---------- Окно с переводом ----------
 
     private fun styleText(tv: TextView, c: TranslatorConfig) {
         val bg = GradientDrawable()
@@ -615,4 +614,55 @@ class ScreenTranslator(private val service: ClickService) {
         row: View,
         lp: WindowManager.LayoutParams
     ) {
-  
+        collapsed = !collapsed
+        val vis = if (collapsed) View.GONE else View.VISIBLE
+        a.visibility = vis
+        b.visibility = vis
+        c.visibility = vis
+        toggle.text = if (collapsed) "▼" else "▲"
+        try {
+            windowManager.updateViewLayout(row, lp)
+        } catch (e: Exception) {
+            // окно уже убрано
+        }
+    }
+
+    private fun togglePause() {
+        paused = !paused
+        token++
+        pauseButton?.text = if (paused) "▶" else "⏸"
+        if (paused) {
+            hasText = false
+            resultRoot?.visibility = View.INVISIBLE
+        } else {
+            scheduleNext(token, 100)
+        }
+    }
+
+    private fun panelOverlapsArea(c: TranslatorConfig): Boolean {
+        val p = panel ?: return false
+        val lp = panelLp ?: return false
+        val area = Rect(
+            screenW * c.left / 1000,
+            screenH * c.top / 1000,
+            screenW * c.right / 1000,
+            screenH * c.bottom / 1000
+        )
+        val pr = Rect(lp.x, lp.y, lp.x + p.width, lp.y + p.height)
+        return Rect.intersects(pr, area)
+    }
+
+    private fun removePanel() {
+        val v = panel
+        if (v != null) {
+            try {
+                windowManager.removeView(v)
+            } catch (e: Exception) {
+                // уже убрана
+            }
+        }
+        panel = null
+        panelLp = null
+        pauseButton = null
+    }
+}
